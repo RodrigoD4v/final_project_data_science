@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluxograma do Processamento dos Dados</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1d2430;--muted:#5b6574;--line:#cfcbc0;--code:#f1efe9;
+--src:#e7f0fc;--srcb:#1f5fbf;--prc:#f1efe9;--prcb:#6a6f78;--del:#fbe9e7;--delb:#b3261e;--dec:#fdf1de;--decb:#a45a00;--out:#e4f4ea;--outb:#1a7f4b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--panel:#1b1f26;--ink:#e8eaee;--muted:#a2abb8;--line:#3a414c;--code:#232831;
+--src:#1c2a40;--srcb:#7fb2ff;--prc:#232831;--prcb:#97a0ad;--del:#3b1d1b;--delb:#ff8f86;--dec:#3a2b14;--decb:#f0b35c;--out:#163024;--outb:#6fd39b}}
+:root[data-theme="dark"]{--bg:#14171c;--panel:#1b1f26;--ink:#e8eaee;--muted:#a2abb8;--line:#3a414c;--code:#232831;
+--src:#1c2a40;--srcb:#7fb2ff;--prc:#232831;--prcb:#97a0ad;--del:#3b1d1b;--delb:#ff8f86;--dec:#3a2b14;--decb:#f0b35c;--out:#163024;--outb:#6fd39b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.6rem;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.82rem;margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;border:2px solid;display:inline-block}
+.sw.src{background:var(--src);border-color:var(--srcb)}.sw.prc{background:var(--prc);border-color:var(--prcb)}.sw.del{background:var(--del);border-color:var(--delb)}.sw.dec{background:var(--dec);border-color:var(--decb)}.sw.out{background:var(--out);border-color:var(--outb)}
+.hint{font-size:.84rem;color:var(--muted);margin:0 0 6px}
+.flow{display:flex;flex-direction:column;align-items:center}
+.phase{width:100%;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.box{width:100%;max-width:760px;border:2px solid;border-radius:10px;padding:10px 14px;text-align:left}
+.box h3{margin:0 0 3px;font-size:1rem}.box p{margin:4px 0;font-size:.9rem}.box .n{font-size:.82rem;color:var(--muted)}
+.box.src{background:var(--src);border-color:var(--srcb)}.box.prc{background:var(--prc);border-color:var(--prcb)}.box.dec{background:var(--dec);border-color:var(--decb)}.box.out{background:var(--out);border-color:var(--outb)}.box.del{background:var(--del);border-color:var(--delb)}
+.arrow{width:2px;height:22px;background:var(--muted);position:relative;margin:0 auto}
+.arrow:after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top:8px solid var(--muted);border-bottom:0}
+.row{display:flex;gap:10px;width:100%;max-width:760px;align-items:stretch}.row .box{flex:1;max-width:none}
+.side{display:flex;align-items:stretch;gap:8px;width:100%;max-width:760px}
+.side .box.main{flex:1.25;max-width:none}
+.side .rm{flex:1;border:2px dashed var(--delb);background:var(--del);border-radius:10px;padding:8px 12px;font-size:.85rem;display:flex;flex-direction:column;justify-content:center}
+.side .rm b{color:var(--delb)}.side .lnk{color:var(--delb);font-weight:700;align-self:center}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.86em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:.78rem;line-height:1.5;margin:6px 0;color:var(--ink)}
+pre code{background:none;padding:0;font-size:inherit}
+details{margin:6px 0}summary{cursor:pointer;font-size:.86rem;font-weight:600;color:var(--srcb)}
+.box.dec summary,.box.prc summary{color:var(--ink)}
+table{border-collapse:collapse;width:100%;max-width:760px;margin:6px 0;font-size:.85rem;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--prc)}
+.tw{width:100%;max-width:760px;overflow-x:auto}
+@media (max-width:640px){.row,.side{flex-direction:column}.side .lnk{display:none}}
+button.th{position:fixed;right:12px;bottom:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}
+@media print{button.th{display:none}body{background:#fff}details:not([open])>*:not(summary){display:block}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Fluxograma do processamento dos dados</h1>
+<p class="sub">Como os dados saíram do banco e viraram a base final: de 27.975 registros brutos para 19.855 onboardings rotulados, com 122 colunas.</p>
+<div class="legend">
+<span><i class="sw src"></i>Fonte de dados</span><span><i class="sw prc"></i>Etapa de processamento</span><span><i class="sw dec"></i>Regra aplicada</span><span><i class="sw del"></i>Registros retirados</span><span><i class="sw out"></i>Resultado</span>
+</div>
+<p class="hint">Em cada etapa, clique em "Ver o SQL" ou "Ver a lógica" para abrir o trecho de código real usado (<code>sql/</code> e <code>src/features.py</code>).</p>
+
+<div class="flow">
+
+<!-- ===== 1 ===== -->
+<div class="phase">1. De onde vêm os dados</div>
+<div class="box src"><h3>Banco transacional de desenvolvimento (PostgreSQL)</h3>
+<p>Tudo foi lido em modo somente leitura, por uma ferramenta de linha de comando. O banco de produção nunca foi acessado e nenhum dado foi alterado.</p>
+<p class="n">Tabelas usadas: <code>employee_onboardings</code>, <code>employments</code>, <code>contracts</code>, <code>tasks</code>, <code>employment_documents</code>, <code>solution_types</code>, <code>currencies</code>, <code>jobs</code> e <code>offers</code>.</p></div>
+<div class="arrow"></div>
+<div class="box prc"><h3>Quatro consultas SQL, cada uma guardada em <code>sql/</code></h3>
+<p>Nenhuma consulta traz nome, e-mail, endereço ou valor salarial de pessoa. A unidade é sempre o <b>onboarding</b> (uma linha por onboarding).</p></div>
+
+<div class="arrow"></div>
+<div class="box prc"><h3>① Quadro principal: <code>extract_onboardings.sql</code> → <code>onboardings_base.csv</code></h3>
+<p>Uma linha por onboarding, com o desfecho (concluído ou perdido), as datas e os marcos do funcionário: primeiro login, início e fim do preenchimento das informações pessoais.</p>
+<details><summary>Ver o SQL</summary><pre><code>select o.id as onboarding_id, o.employment_id, e.uid as employment_uid, e.client_uid, e.employee_id, o.process_id,
+       o.inserted_at as created_at, o.status::text as status, o.lost_reason::text as lost_reason,
+       o.lost_date, o.finalized_date,
+       o.ee_first_logged_in_at, o.ee_info_started_at, o.ee_info_completed_at, o.offer_finalized_at,
+       e.country_code, st.name as solution_type, e.anticipated_start_date,
+       (e.dedup_employment_id is not null) as is_dedup,
+       (select max(updated_at)::date from employee_onboardings) as data_date   -- "hoje" dos dados
+from employee_onboardings o
+join employments e on e.id = o.employment_id
+left join solution_types st on st.id = e.solution_type_id
+left join engagement_statuses es on es.id = e.engagement_status_id</code></pre></details>
+<p class="n">A coluna <code>data_date</code> guarda a data mais recente de atualização no banco. Ela serve de referência para saber há quanto tempo cada onboarding foi criado.</p></div>
+
+<div class="arrow"></div>
+<div class="box prc"><h3>② Tarefas dos primeiros dias: <code>extract_events.sql</code> e <code>extract_events_v2.sql</code></h3>
+<p>Para cada onboarding, conta quantas tarefas existiam, quantas estavam concluídas e quantas falharam <b>até o dia 3, 7 e 14 depois da criação</b>. A segunda consulta detalha isso por tipo de tarefa (contrato assinado, documentos, dados pessoais etc.) e mede o ritmo recente.</p>
+<details><summary>Ver o SQL (versão resumida; o arquivo completo repete o padrão para cada tipo e cada dia)</summary><pre><code>-- "Existe até o dia d": a tarefa foi criada até d dias depois do onboarding
+count(*) filter (where tk.inserted_at <= o.inserted_at + interval '3 days')  as n_tasks_d3,
+
+-- "Concluída até o dia d": status concluído E última atualização dentro do prazo
+count(*) filter (where tk.status::text = 'completed'
+                   and tk.updated_at <= o.inserted_at + interval '3 days')  as done_d3,
+
+-- Por tipo (exemplo: assinatura do contrato pelo funcionário)
+count(*) filter (where tk.type = 'employee_contract_sign'
+                   and tk.status::text = 'completed'
+                   and tk.updated_at <= o.inserted_at + interval '3 days')  as done_employee_contract_sign_d3,
+
+-- Em que dia (contado desde a criação) ocorreu a última / a primeira tarefa concluída
+max(extract(epoch from (tk.updated_at - o.inserted_at))/86400)
+    filter (where tk.status::text = 'completed' and tk.updated_at <= o.inserted_at + interval '3 days'
+              and tk.updated_at >= o.inserted_at)                           as last_done_day_d3,
+
+-- Ritmo recente: tarefas concluídas nos últimos 3 dias da janela
+count(*) filter (where tk.status::text = 'completed'
+                   and tk.updated_at >  o.inserted_at + interval '0 days'
+                   and tk.updated_at <= o.inserted_at + interval '3 days')  as done_last3_d3
+
+from employee_onboardings o join tasks tk on tk.process_id = o.process_id
+where o.inserted_at >= '2022-04-01'   -- só a partir de quando as tarefas são registradas por completo
+group by o.id</code></pre></details>
+<p class="n">Ponto de atenção: a data de conclusão de uma tarefa é a sua última atualização (<code>updated_at</code>). Se alguém editar a tarefa depois, a contagem pode ficar um pouco menor do que a realidade.</p></div>
+
+<div class="arrow"></div>
+<div class="box prc"><h3>③ Contexto na criação: <code>extract_day0.sql</code> → <code>onboardings_day0.csv</code></h3>
+<p>Traz o cargo, a moeda do contrato e a data de criação da oferta. Também traz os termos da oferta e alguns campos de emprego, mas esses foram usados <b>apenas no estudo de vazamento</b> (etapa 4) e não entram na base final.</p>
+<details><summary>Ver o SQL (trecho)</summary><pre><code>select o.id as onboarding_id,
+  e.employment_type::text, e.pay_frequency::text, c.type::text as contract_type,
+  cur.code as payroll_currency, j.title as job_title,
+  of.id as offer_id, of.inserted_at as offer_created_at,
+  of.notice_period_length, of.probation_period_days, of.working_hours_per_week  -- ... demais termos da oferta
+from employee_onboardings o
+join employments e on e.id = o.employment_id
+left join contracts c   on c.id   = e.contract_id
+left join currencies cur on cur.id = c.payroll_currency_id
+left join jobs j        on j.id   = e.job_id
+left join offers of     on of.id  = j.offer_id</code></pre></details></div>
+
+<div class="arrow"></div>
+<div class="row">
+<div class="box out"><h3>onboardings_base.csv</h3><p>27.975 linhas, uma por onboarding.</p></div>
+<div class="box out"><h3>onboardings_events.csv e _events_v2.csv</h3><p>Contagens de tarefas por onboarding e por dia de checagem.</p></div>
+<div class="box out"><h3>onboardings_day0.csv</h3><p>Cargo, moeda e termos da oferta.</p></div>
+</div>
+
+<!-- ===== 2 ===== -->
+<div class="phase">2. Limpeza: do total de registros ao conjunto confiável (<code>sql/build_labels.py</code>)</div>
+<p class="hint" style="max-width:760px">A ideia é ficar só com onboardings cujo desfecho se conhece e é confiável. Cada regra abaixo tira registros por um motivo concreto.</p>
+
+<div class="box src"><h3>Todos os onboardings</h3><p><b>27.975</b> registros</p></div>
+<div class="arrow"></div>
+<div class="side"><div class="box dec main"><h3>Já tem desfecho?</h3><p>Só ficam os <code>completed</code> e <code>lost</code>. <b>24.647</b> seguem.</p></div><span class="lnk">→</span><div class="rm"><b>−3.328</b><span>Ainda em andamento, aguardando depósito ou com status de duplicado. Sem desfecho, não há resposta para o modelo aprender.</span></div></div>
+<div class="arrow"></div>
+<div class="side"><div class="box dec main"><h3>O emprego é único?</h3><p><b>24.603</b> seguem.</p></div><span class="lnk">→</span><div class="rm"><b>−44</b><span>Empregos que o próprio sistema marcou como duplicados de outro.</span></div></div>
+<div class="arrow"></div>
+<div class="side"><div class="box dec main"><h3>Foi criado de forma normal, uma contratação por vez?</h3><p><b>23.492</b> seguem.</p></div><span class="lnk">→</span><div class="rm"><b>−1.111</b><span>Registros criados em 7 e 8 de dezembro de 2021 e em 3 de março de 2022. Nesses dias o sistema importou muitos registros de uma só vez; não são contratações reais acontecendo, e as datas deles enganariam o modelo.</span></div></div>
+<div class="arrow"></div>
+<div class="side"><div class="box dec main"><h3>Já deu tempo de o desfecho aparecer?</h3><p>Só ficam os criados há <b>180 dias ou mais</b>. <b>22.194</b> seguem.</p></div><span class="lnk">→</span><div class="rm"><b>−1.298</b><span>Onboardings recentes. Um deles pode parecer "não perdido" hoje e ser perdido semanas depois. Entre os perdidos, o tempo típico até o desfecho é de 47 dias, e 90% terminam em até 209.</span></div></div>
+<div class="arrow"></div>
+<div class="side"><div class="box dec main"><h3>As datas fazem sentido?</h3><p>O desfecho precisa ser <b>depois</b> da criação. <b>19.855</b> seguem.</p></div><span class="lnk">→</span><div class="rm"><b>−2.339</b><span>Desfecho com data anterior à criação do registro. Como ele "terminou antes de existir", não dá para simular um alerta precoce.</span></div></div>
+<div class="arrow"></div>
+<div class="box prc"><h3>Datas impossíveis viram "desconhecido" (a linha não é descartada)</h3>
+<p>Em 558 casos o primeiro login aparece antes da criação do onboarding, e em 7 casos a conclusão das informações pessoais também. Nesses campos o valor é apagado e tratado como "evento sem registro confiável".</p>
+<details><summary>Ver a lógica (Python)</summary><pre><code>B = B[B.status.isin(["completed", "lost"])]                         # 1) só quem tem desfecho
+B = B[~B.is_dedup]                                                  # 2) sem empregos duplicados
+bulk = B.created_at.dt.date.astype(str).isin(["2021-12-07", "2021-12-08", "2022-03-03"])
+B = B[~bulk]                                                        # 3) sem os dias de importação em lote
+B = B[created_day <= data_date - pd.Timedelta(days=180)]            # 4) só quem já teve 180 dias para terminar
+B = B[B.days_to_outcome >= 0]                                       # 5) desfecho não pode vir antes da criação
+
+# desfecho = data de perda (se perdido) ou data de finalização (se concluído)
+outcome_date  = lost_date.where(status == "lost").fillna(finalized_date)
+days_to_outcome = (outcome_date - created_day).dt.days
+
+# datas impossíveis: marco anterior à criação vira vazio
+for c in ["ee_first_logged_in_at", "ee_info_started_at", "ee_info_completed_at"]:
+    B.loc[B[c] &lt; B.created_at, c] = pd.NaT</code></pre></details></div>
+
+<!-- ===== 3 ===== -->
+<div class="phase">3. O rótulo e quem entra em cada ponto de checagem</div>
+<div class="box out"><h3>Conjunto rotulado: 19.855 onboardings</h3>
+<p>O rótulo é <code>y_lost</code>: vale <b>1</b> se o onboarding terminou perdido (3.662, ou 18,4%) e <b>0</b> se terminou concluído (16.193). A taxa de perda variou de 10,5% em 2020 a cerca de 18% a 21% nos anos seguintes.</p></div>
+<div class="arrow"></div>
+<div class="box dec"><h3>Quem pode receber um alerta no dia d? Só quem ainda está aberto</h3>
+<p>No dia 3, 7 ou 14 só entram onboardings que ainda não tinham terminado nesse dia (<code>days_to_outcome &gt; d</code>). É a mesma situação de uso real: não faz sentido alertar sobre algo que já acabou. Nesses três dias, também só entram os criados a partir de 2023-01-01, quando o registro de login passa a ser consistente. O dia 0 usa todos os anos.</p></div>
+<div class="arrow"></div>
+<div class="box dec"><h3>Treino e teste separados pelo tempo, não por sorteio</h3>
+<p>Treino: criados antes de 2025-01-01. Teste final: criados de 2025 em diante, usado uma única vez. A ferramenta vai pontuar onboardings futuros, então o teste precisa imitar isso. Quando há validação cruzada, ela agrupa por cliente, para que um mesmo cliente nunca apareça dos dois lados.</p></div>
+<div class="arrow"></div>
+<div class="tw"><table>
+<tr><th>Ponto de checagem</th><th>Treino</th><th>Teste final</th><th>Total</th></tr>
+<tr><td>Dia 0 (na criação; só referência)</td><td>15.083</td><td>4.772</td><td>19.855</td></tr>
+<tr><td>Dia 3</td><td>5.992</td><td>4.519</td><td>10.511</td></tr>
+<tr><td>Dia 7</td><td>5.745</td><td>4.299</td><td>10.044</td></tr>
+<tr><td>Dia 14</td><td>5.298</td><td>3.847</td><td>9.145</td></tr></table></div>
+
+<!-- ===== 4 ===== -->
+<div class="phase">4. Estudo de vazamento: o que pode e o que não pode entrar</div>
+<div class="box dec"><h3>A pergunta feita a cada campo</h3>
+<p>"No dia em que o alerta for gerado, esse dado já existe? E ele existe <i>por causa</i> do desfecho?" Um dado que só aparece quando o onboarding avança entrega a resposta de graça, e o modelo ficaria bom no papel e inútil na prática.</p>
+<p class="n">Duas evidências: (1) a auditoria de horários no banco analítico, somente leitura, mostrou que 33% a 60% dos termos da oferta são escritos mais de 14 dias depois da criação da oferta; (2) o teste direto: acrescentar um único campo preenchido durante o onboarding elevou o AUC do dia 0 de 0,61 para 0,79.</p></div>
+<div class="arrow"></div>
+<div class="row">
+<div class="box src"><h3>Entra: 112 atributos</h3><p>País, produto, moeda, mês e dia da semana da criação, antecedência do início planejado, família e senioridade do cargo, histórico do cliente e do funcionário, e os eventos até o dia d (login, informação pessoal, tarefas).</p></div>
+<div class="box del"><h3>Fica de fora, e por quê</h3>
+<p><b>Termos da oferta</b> (aviso prévio, experiência, benefícios, salário): escritos depois da criação.</p>
+<p><b>Tipo de emprego, frequência de pagamento, tipo de contrato, salário presente no contrato:</b> preenchidos durante o onboarding. Em branco no dia 0, 34% terminam perdidos; preenchidos, 4%.</p>
+<p><b>Nomes, e-mails, texto livre, valores salariais:</b> dados pessoais ou sensíveis, sem uso.</p>
+<p><b>Datas de desfecho e ano de criação:</b> o primeiro é a própria resposta; o segundo só mede a época.</p></div>
+</div>
+
+<!-- ===== 5 ===== -->
+<div class="phase">5. Construção dos atributos (<code>src/features.py</code>, o mesmo código no treino e na pontuação)</div>
+<div class="box prc"><h3>Regra de ouro: no dia d, só vale o que já tinha acontecido até criação + d</h3>
+<p>Todo atributo é calculado olhando apenas para o passado do momento da checagem. Assim, o que o modelo aprende no treino é exatamente o que ele vai ver quando for usado de verdade.</p></div>
+<div class="arrow"></div>
+<div class="row">
+<div class="box prc"><h3>Atributos do dia 0 (19)</h3>
+<p><b>Contexto:</b> país, produto, moeda, mês, dia da semana, antecedência do início planejado (limitada a −30 e 365 dias; fora disso fica vazio), se já existia oferta no primeiro dia.</p>
+<p><b>Cargo:</b> família e senioridade, deduzidas por palavras-chave do título (o título em si não é guardado).</p>
+<p><b>Histórico:</b> do cliente e do funcionário, descrito ao lado.</p></div>
+<div class="box prc"><h3>Eventos (31 por ponto de checagem)</h3>
+<p>Login e informação pessoal (iniciada e concluída), tarefas existentes, concluídas e com falha, parcela concluída, concluídas e existentes por tipo (10 tipos), dia da primeira e da última tarefa concluída, tarefas concluídas nos últimos 3 dias e dias desde a última tarefa concluída.</p></div>
+</div>
+<div class="arrow"></div>
+<div class="box prc"><h3>Histórico do cliente e do funcionário, sem olhar para o futuro</h3>
+<p>Para cada onboarding, conta só os onboardings <b>anteriores</b> do mesmo cliente (ou funcionário) que já tinham terminado <b>antes da data de criação</b> do atual. Assim, nunca se usa um desfecho que ainda não era conhecido naquele dia. A taxa de perda do cliente é suavizada: clientes com poucos casos puxam para a taxa média geral, em vez de dar 0% ou 100% com base em um único caso.</p>
+<details><summary>Ver a lógica (Python)</summary><pre><code>prior = created_day_outros &lt; created_day_atual                          # onboardings anteriores do cliente
+known = prior &amp; resolved_date.notna() &amp; (resolved_date &lt;= created_day_atual) # e já resolvidos até aquele dia
+client_prior_n        = prior.sum()
+client_prior_resolved = known.sum()
+client_prior_lost     = (known &amp; (status == "lost")).sum()
+client_prior_first_days = dias desde o primeiro onboarding do cliente
+client_prior_90d        = onboardings do cliente nos 90 dias anteriores
+
+# taxa suavizada: equivale a "10 casos médios" somados ao histórico real do cliente
+client_prior_lost_rate = (client_prior_lost + 10 * taxa_media_geral) / (client_prior_resolved + 10)</code></pre></details></div>
+<div class="arrow"></div>
+<div class="box prc"><h3>Eventos de login e tarefas: contagem por janela</h3>
+<details><summary>Ver a lógica (Python)</summary><pre><code>for d in [3, 7, 14]:
+    corte = created_at + pd.Timedelta(days=d)
+    login_d      = (ee_first_logged_in_at  &lt;= corte)      # 1 se já tinha feito login até o dia d
+    info_started = (ee_info_started_at     &lt;= corte)
+    info_done    = (ee_info_completed_at   &lt;= corte)
+    tasks_done_share = tarefas_concluídas_d / tarefas_existentes_d    # vazio quando não há tarefas
+    days_since_last_done = d - last_done_day_d                         # há quantos dias nada é concluído</code></pre></details></div>
+<div class="arrow"></div>
+<div class="box prc"><h3>Valores vazios são mantidos como vazios</h3>
+<p>Não foi criada coluna de "ausente" nem se preencheu com média. Vazio quer dizer que o evento ainda não aconteceu ou que não há registro. O modelo principal (gradient boosting) lê vazios diretamente. Para a regressão logística, que não aceita vazios, o caderno preenche com a mediana do treino só na hora de ajustar o modelo.</p></div>
+
+<!-- ===== 6 ===== -->
+<div class="phase">6. Resultado final</div>
+<div class="box out"><h3>onboarding_final_dataset.csv: 19.855 linhas × 122 colunas</h3>
+<p>7 identificadores (códigos opacos), 1 rótulo (<code>y_lost</code>), 2 colunas de divisão (treino/teste e grupo de validação cruzada) e 112 atributos.</p>
+<p>Cada coluna está descrita no dicionário (<code>data_dictionary.csv</code> e <code>.md</code>): o que é, quando passa a ser conhecida, como foi construída, percentual de vazios e cuidados. Um teste confere que as 122 colunas têm 122 linhas no dicionário.</p>
+<p class="n">Essa base alimenta o caderno 2 (modelagem) e o caderno 3 (testes de hipóteses).</p></div>
+
+</div></div>
+<button class="th" onclick="(function(){var r=document.documentElement,d=r.getAttribute('data-theme');var dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.setAttribute('data-theme',dark?'light':'dark')})()">Alternar tema</button>
+</body></html>
